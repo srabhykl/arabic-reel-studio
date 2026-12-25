@@ -1,0 +1,66 @@
+name: Render Arabic Reel
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "عنوان الفيديو (اتركه فارغاً لاستخدام data/script.json)"
+        required: false
+        default: ""
+      text:
+        description: "نص القصة بالعربي (اختياري)"
+        required: false
+        default: ""
+  push:
+    paths:
+      - "data/script.json"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system tools (FFmpeg & Arabic fonts)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Generate Arabic Reel MP4
+        env:
+          CUSTOM_TITLE: ${{ github.event.inputs.title }}
+          CUSTOM_TEXT: ${{ github.event.inputs.text }}
+        run: python generate_reel.py
+
+      - name: Upload video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arabic-reel-video
+          path: output.mp4
+          retention-days: 14
+
+      - name: Send video to Telegram (if configured)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VIDEO_TITLE: ${{ github.event.inputs.title }}
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            CAPTION="${VIDEO_TITLE:-فيديو عربي جديد جاهز للنشر}"
+            curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" \
+              -F chat_id="${TELEGRAM_CHAT_ID}" \
+              -F video=@output.mp4 \
+              -F caption="${CAPTION}" \
+              -F supports_streaming=true
+          else
+            echo "Telegram secrets not configured yet. Skipping Telegram send."
+          fi
