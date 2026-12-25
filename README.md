@@ -12,7 +12,7 @@
 
 ## 2. كيف تشاهد أو تحمّل الفيديو
 - من تبويب **Actions** ← اختر آخر تشغيل ← تجد ملف **`arabic-reel-video` (`output.mp4`)** جاهزاً للتحميل.
-- كما أضفنا عينة **«بيت الحكمة: عندما كانت الكتب تُوزَن بالذهب»** جاهزة للتحميل المباشر من تبويب **Releases**.
+- كما أضفنا عينة **«بيت الحكمة: عندما كانت الكتب تُوزَن بالذهب»** جاهزة للتحميل المباشر من [samples/house_of_wisdom_reel.mp4](https://github.com/srabhykl/arabic-reel-studio/blob/main/samples/house_of_wisdom_reel.mp4) أو عبر [رابط التحميل المباشر](https://raw.githubusercontent.com/srabhykl/arabic-reel-studio/main/samples/house_of_wisdom_reel.mp4).
 
 ## 3. ربط قناتك على تليجرام (مرة واحدة فقط - 3 خطوات)
 1. افتح تطبيق **تليجرام** على هاتفك وابحث عن **`@BotFather`** ثم أرسل له الأمر: `/newbot`
